@@ -385,6 +385,19 @@
     }
     preencherMemoria();
 
+    // QR Code colado no equipamento: abrir.html?equipe=ti&problema=Totem travado&local=Totem 1 – Entrada&setor=Recepção
+    // já marca o problema e preenche o local; a pessoa só descreve e envia.
+    function preencherPeloEndereco() {
+      const q = new URLSearchParams(location.search);
+      const problema = APP.categorias.find(c => c.toLowerCase() === String(q.get('problema') || '').trim().toLowerCase());
+      if (problema) form.querySelector('input[name=categoria][value="' + problema.replace(/"/g, '\\"') + '"]').checked = true;
+      atualizarEquipamento();
+      if (q.get('local') && rotuloEquipamento()) $('#equipamento').value = q.get('local').slice(0, 80);
+      if (q.get('setor')) $('#setor').value = q.get('setor').slice(0, 100);
+      return !!problema;
+    }
+    if (preencherPeloEndereco()) $('#descricao').focus();
+
     function mostrarErro(msg) {
       const el = $('#erro');
       el.textContent = msg;
@@ -478,8 +491,8 @@
 
     $('#novo').addEventListener('click', () => {
       form.reset();
-      atualizarEquipamento();
       preencherMemoria();
+      preencherPeloEndereco();
       $('#sucesso').classList.add('oculto');
       form.classList.remove('oculto');
     });
